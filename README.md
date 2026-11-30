@@ -472,20 +472,20 @@ When testing is complete, select option 6 in the client terminal and press Ctrl+
 
 Before submitting, perform the following tests:
 
-- [ ] Start the server and client.
-- [ ] View the initial blockchain status.
-- [ ] Add the three specified difficulty-4 transactions.
-- [ ] Confirm the blockchain contains four blocks.
-- [ ] Verify the blockchain.
-- [ ] View the blockchain JSON.
-- [ ] Corrupt block 2.
-- [ ] Confirm verification returns FALSE.
-- [ ] Repair the blockchain.
-- [ ] Confirm verification returns TRUE.
-- [ ] Inspect the repaired blockchain JSON.
-- [ ] Exit the client without stopping the server.
-- [ ] Restart the client and confirm blockchain state is preserved.
-- [ ] Verify all server-side JSON logging.
+-  Start the server and client.
+-  View the initial blockchain status.
+-  Add the three specified difficulty-4 transactions.
+-  Confirm the blockchain contains four blocks.
+-  Verify the blockchain.
+-  View the blockchain JSON.
+-  Corrupt block 2.
+-  Confirm verification returns FALSE.
+-  Repair the blockchain.
+-  Confirm verification returns TRUE.
+-  Inspect the repaired blockchain JSON.
+-  Exit the client without stopping the server.
+-  Restart the client and confirm blockchain state is preserved.
+-  Verify all server-side JSON logging.
 
 ### Code Documentation
 
@@ -533,15 +533,14 @@ Ensure that your filenames match the required names exactly.
 
 ### Submission Checklist
 
-- [ ] All six required Python files are included.
-- [ ] The server uses TCP port 7777.
-- [ ] JSON requests and responses use the correct field names.
-- [ ] All six blockchain operations work correctly.
-- [ ] Blockchain corruption is detected.
-- [ ] Blockchain repair works correctly.
-- [ ] Blockchain state persists after client disconnection.
-- [ ] Server-side logging is present.
-- [ ] Code is documented using Python docstrings.
-- [ ] No prohibited frameworks or third-party networking libraries are used.
+-  All six required Python files are included.
+-  The server uses TCP port 7777.
+-  JSON requests and responses use the correct field names.
+-  All six blockchain operations work correctly.
+-  Blockchain corruption is detected.
+-  Blockchain repair works correctly.
+-  Blockchain state persists after client disconnection.
+-  Server-side logging is present.
+-  Code is documented using Python docstrings.
+-  No prohibited frameworks or third-party networking libraries are used.
 
-Good luck!****
