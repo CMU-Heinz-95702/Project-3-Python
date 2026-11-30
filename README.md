@@ -544,3 +544,880 @@ Ensure that your filenames match the required names exactly.
 -  Code is documented using Python docstrings.
 -  No prohibited frameworks or third-party networking libraries are used.
 
+## Task 2: RSA Digital Signatures
+
+Task 2 illustrates client authentication using digital signatures. In this task, you will extend your work from Task 1 by implementing RSA key generation, digital signatures, client identification, and server-side signature verification.
+
+This task is modeled after the way blockchain clients authenticate requests. In Ethereum, transactions require gas, which represents the computational resources used to execute a transaction. Gas fees are paid using Ether (ETH), the native currency of Ethereum. Clients must identify themselves and demonstrate control of their private keys when submitting transactions.
+
+In our simplified blockchain application, each client will generate an RSA key pair, derive a client ID from its public key, and digitally sign each request sent to the server.
+
+### Task 2 API Documentation
+
+Review the following Python API documentation before beginning your implementation.
+
+| Module             | API Documentation                                                                                           |
+| ------------------ | ----------------------------------------------------------------------------------------------------------- |
+| Task 2 Overview    | [Task 2 API Documentation](https://cmu-heinz-95702.github.io/Project-3-Python/task2/)                       |
+| Block              | [Block.html](https://cmu-heinz-95702.github.io/Project-3-Python/task2/Block.html)                           |
+| BlockChain         | [BlockChain.html](https://cmu-heinz-95702.github.io/Project-3-Python/task2/BlockChain.html)                 |
+| RequestMessage     | [RequestMessage.html](https://cmu-heinz-95702.github.io/Project-3-Python/task2/RequestMessage.html)         |
+| ResponseMessage    | [ResponseMessage.html](https://cmu-heinz-95702.github.io/Project-3-Python/task2/ResponseMessage.html)       |
+| SigningClientTCP   | [SigningClientTCP.html](https://cmu-heinz-95702.github.io/Project-3-Python/task2/SigningClientTCP.html)     |
+| VerifyingServerTCP | [VerifyingServerTCP.html](https://cmu-heinz-95702.github.io/Project-3-Python/task2/VerifyingServerTCP.html) |
+
+### Learning Objectives
+
+After completing this task, you should be able to:
+
+- Generate RSA public and private keys using Python.
+- Derive a client identifier from an RSA public key.
+- Generate digital signatures using SHA-256 and RSA.
+- Verify digital signatures on a remote server.
+- Authenticate client requests before performing blockchain operations.
+- Detect unauthorized modifications to signed messages.
+- Exchange signed JSON messages using TCP sockets.
+- Apply the proxy design pattern to distributed applications.
+- Document Python classes, methods, and functions using docstrings and pydoc.
+
+### Project Setup
+
+Create a new project directory named `Project3Task2`.
+
+Copy your completed Task 1 implementation into this directory.
+
+Rename the following files:
+
+| Task 1 Filename | Task 2 Filename         |
+| --------------- | ----------------------- |
+| `ClientTCP.py`  | `SigningClientTCP.py`   |
+| `ServerTCP.py`  | `VerifyingServerTCP.py` |
+
+Reuse your `Block.py`, `BlockChain.py`, and `ResponseMessage.py` files from Task 1.
+
+Modify `RequestMessage.py` to support the additional authentication fields required in Task 2.
+
+Your project should contain the following files:
+
+```text
+Project3Task2/
+├── Block.py
+├── BlockChain.py
+├── RequestMessage.py
+├── ResponseMessage.py
+├── SigningClientTCP.py
+└── VerifyingServerTCP.py
+```
+
+Use Python's standard library for TCP communication, JSON serialization, SHA-256 hashing, random number generation, and RSA arithmetic.
+
+Do not use FastAPI, Flask, HTTP-based communication, or cryptographic libraries that abstract away the RSA signing and verification operations.
+
+### Task 2 Requirements
+
+Make the following modifications to your work in Task 1.
+
+1. Rename your client and server files to `SigningClientTCP.py` and `VerifyingServerTCP.py`.
+
+2. The client must remain interactive and menu-driven. It must transmit requests to the server and provide an option to exit.
+
+3. Each time the client program starts, it must generate a new RSA public and private key pair and display the generated keys to the user.
+
+4. The client must compute its ID using the least significant 20 bytes of the SHA-256 hash of its public key. The public key consists of the integers `e` and `n`, which must be concatenated as decimal strings before hashing.
+
+5. The client must transmit its client ID and public key with every request.
+
+6. The client must digitally sign every request using its private key. The signature must be computed using the SHA-256 hash of the required request values.
+
+7. Before servicing any request, the server must perform two checks:
+
+   - Does the supplied public key hash to the supplied client ID?
+   - Is the digital signature valid for the supplied request?
+
+8. If both checks succeed, the server must perform the requested blockchain operation as it did in Task 1.
+
+9. If either check fails, the server must reject the request and return the message:
+
+   ```text
+   Error in request
+   ```
+
+10. The client must retain the same RSA key pair and client ID throughout a single execution. Restarting the client must generate a new key pair and client ID.
+
+11. The server must remain running across client restarts and maintain the existing blockchain in memory.
+
+12. As in Task 1, use a proxy design to encapsulate communication between the client and server.
+
+### RSA Key Generation
+
+RSA is an asymmetric cryptographic algorithm that uses a public key and a private key.
+
+The public key consists of:
+
+```text
+(e, n)
+```
+
+The private key consists of:
+
+```text
+(d, n)
+```
+
+To generate an RSA key pair:
+
+1. Generate two distinct large random prime numbers, `p` and `q`.
+
+2. Compute the modulus:
+
+   ```text
+   n = p * q
+   ```
+
+3. Compute Euler's totient:
+
+   ```text
+   phi = (p - 1) * (q - 1)
+   ```
+
+4. Select a public exponent `e` that is relatively prime to `phi`. A commonly used public exponent is `65537`.
+
+5. Compute the private exponent `d` as the multiplicative inverse of `e` modulo `phi`.
+
+6. Use `(e, n)` as the public key.
+
+7. Use `(d, n)` as the private key.
+
+For this educational assignment, you may generate two 400-bit probable prime numbers.
+
+Python supports arbitrary-precision integers and modular arithmetic without requiring a separate big-integer library.
+
+The following Python operations may be useful:
+
+| Python Operation                | Purpose                                    |
+| ------------------------------- | ------------------------------------------ |
+| `secrets.randbits()`            | Generate random integers                   |
+| `math.gcd()`                    | Compute the greatest common divisor        |
+| `pow(e, -1, phi)`               | Compute the modular multiplicative inverse |
+| `pow(value, exponent, modulus)` | Perform modular exponentiation             |
+| `hashlib.sha256()`              | Compute a SHA-256 hash                     |
+| `int.from_bytes()`              | Convert hash bytes into an integer         |
+
+You may implement a probabilistic primality test, such as the Miller-Rabin primality test, to generate large probable prime numbers.
+
+Document and cite any external algorithms or code used in your implementation.
+
+**Important:** This assignment uses textbook RSA to illustrate the mathematical principles behind digital signatures. It is not intended to provide production-grade cryptographic security. Displaying private keys is required for this educational exercise only. Never display or publish real private keys.
+
+### Computing the Client ID
+
+The client ID is derived from the client's RSA public key.
+
+To compute the client ID:
+
+1. Convert `e` and `n` to decimal strings.
+2. Concatenate the two strings without spaces or separators.
+3. Encode the resulting string using UTF-8.
+4. Compute its SHA-256 hash.
+5. Extract the last 20 bytes of the hash.
+6. Convert those bytes to a hexadecimal string.
+
+The resulting client ID must contain 40 hexadecimal characters.
+
+Conceptually:
+
+```text
+clientID = last20BytesOf(SHA256(str(e) + str(n)))
+```
+
+Use lowercase hexadecimal characters when representing the client ID.
+
+The server must independently perform the same computation using the public key included in each request.
+
+Do not use the first 20 bytes of the hash.
+
+### Digitally Signing a Request
+
+The client must sign every blockchain request before sending it to the server.
+
+First, construct the message to be signed. Next, compute the SHA-256 hash of that message and convert the resulting hash into a non-negative integer.
+
+Use the RSA private exponent `d` and modulus `n` to calculate the signature.
+
+The mathematical operation is:
+
+```text
+signature = hash_integer^d mod n
+```
+
+In Python, modular exponentiation is performed using the three-argument form of `pow()`.
+
+The resulting signature must be transmitted as a decimal string in the JSON request.
+
+When converting the SHA-256 hash to an integer, ensure that the resulting value is non-negative.
+
+Unlike Java's `BigInteger`, Python's `int.from_bytes()` supports explicitly specifying whether the integer is signed or unsigned. You do not need to prepend a padding byte to obtain a non-negative integer.
+
+### Verifying a Digital Signature
+
+The server must reconstruct the message that was originally signed by the client.
+
+The server then computes the SHA-256 hash of the reconstructed message and converts the hash into a non-negative integer.
+
+Using the client's public exponent `e` and modulus `n`, the server computes:
+
+```text
+recovered_hash = signature^e mod n
+```
+
+The signature is valid if the recovered hash equals the independently computed message hash.
+
+The server must also independently compute the client ID from the supplied public key.
+
+A request may only be processed when both the client ID and the digital signature are valid.
+
+### Client-Server Architecture
+
+Task 2 continues to use the TCP client-server architecture introduced in Task 1.
+
+```text
+SigningClientTCP
+        |
+        | User selects an operation
+        |
+        v
+BlockchainProxy
+        |
+        | Construct request
+        | Attach client ID and public key
+        | Generate RSA signature
+        |
+        v
+Signed JSON Request
+        |
+        | TCP Socket - Port 7777
+        |
+        v
+VerifyingServerTCP
+        |
+        | Verify client ID
+        | Verify digital signature
+        |
+        v
+Blockchain Operation
+        |
+        v
+JSON Response
+        |
+        v
+SigningClientTCP
+```
+
+Use Python's `socket` module to implement TCP communication.
+
+The server must listen on port `7777`.
+
+Use UTF-8 encoding and newline-delimited JSON messages. Each JSON request and response must end with a newline character so that the receiving program can determine where the message ends.
+
+The server must maintain a single blockchain in memory and accept successive client connections.
+
+### RequestMessage.py
+
+Extend your Task 1 `RequestMessage` class to include the additional authentication information required for Task 2.
+
+The request must contain the following eight fields.
+
+| Field        | JSON Type | Description                                   |
+| ------------ | --------- | --------------------------------------------- |
+| `operation`  | String    | Blockchain operation to perform               |
+| `index`      | Integer   | Block index, or `-1` when not applicable      |
+| `difficulty` | String    | Mining difficulty, or an empty string         |
+| `data`       | String    | Transaction data, or an empty string          |
+| `clientID`   | String    | Client identifier derived from the public key |
+| `publicKeyE` | String    | RSA public exponent                           |
+| `publicKeyN` | String    | RSA modulus                                   |
+| `signature`  | String    | RSA digital signature                         |
+
+Field names are case-sensitive and must match exactly.
+
+The following is an illustrative signed request:
+
+```json
+{
+  "operation": "add",
+  "index": -1,
+  "difficulty": "2",
+  "data": "Alice pays Bob 100 DSCoin",
+  "clientID": "0123456789abcdef0123456789abcdef01234567",
+  "publicKeyE": "65537",
+  "publicKeyN": "123456789...",
+  "signature": "987654321..."
+}
+```
+
+The public modulus, client ID, and signature shown above are illustrative placeholders. They are not valid authentication values.
+
+Your client must generate the actual values dynamically.
+
+Never include the private exponent `d` in a request sent to the server.
+
+#### Required RequestMessage Interfaces
+
+Refer to the published API documentation for the required interfaces.
+
+| Method               | Description                                         |
+| -------------------- | --------------------------------------------------- |
+| `getMessageToSign()` | Return the concatenated request values to be signed |
+| `to_dict()`          | Convert the request into a Python dictionary        |
+| `from_dict()`        | Construct a request from a Python dictionary        |
+
+Use Python's `json` module to serialize and deserialize request messages.
+
+### What to Sign
+
+**CRITICAL:** The message to be signed must contain only the concatenation of the following four request values, in this exact order:
+
+```text
+operation + index + difficulty + data
+```
+
+Convert the integer `index` to a string before concatenating the values.
+
+Do not include:
+
+- JSON field names.
+- JSON punctuation.
+- Additional spaces or separators.
+- `clientID`.
+- `publicKeyE`.
+- `publicKeyN`.
+- `signature`.
+
+For example, consider the following request values:
+
+```text
+operation = "add"
+index = -1
+difficulty = "2"
+data = "Alice pays Bob 100 DSCoin"
+```
+
+The resulting message to be signed is:
+
+```text
+add-12Alice pays Bob 100 DSCoin
+```
+
+Both the client and server must construct exactly the same message before performing the RSA signing or verification operation.
+
+### ResponseMessage.py
+
+Use the same `ResponseMessage` class from Task 1.
+
+No changes to the response message structure are required.
+
+| Field           | JSON Type | Description                              |
+| --------------- | --------- | ---------------------------------------- |
+| `status`        | String    | `"success"` or `"error"`                 |
+| `message`       | String    | Description of the operation result      |
+| `data`          | String    | Operation-specific response data         |
+| `executionTime` | Integer   | Operation execution time in milliseconds |
+
+Example successful response:
+
+```json
+{
+  "status": "success",
+  "message": "Total execution time to add this block was 25 milliseconds",
+  "data": "",
+  "executionTime": 25
+}
+```
+
+If the client ID or signature is invalid, the server must return:
+
+```json
+{
+  "status": "error",
+  "message": "Error in request",
+  "data": "",
+  "executionTime": 0
+}
+```
+
+Rejected requests must not modify the blockchain.
+
+For the `status` and `view` operations, continue to serialize the operation-specific JSON into the `data` string, as required in Task 1.
+
+### SigningClientTCP.py
+
+The signing client is responsible for interacting with the user, generating RSA keys, constructing requests, signing requests, and displaying server responses.
+
+The client must:
+
+1. Generate a new RSA key pair when the program starts.
+2. Display the public and private key values.
+3. Compute and display the client ID.
+4. Present the blockchain menu.
+5. Construct a request based on the user's selection.
+6. Include the client ID and public key in the request.
+7. Digitally sign the request.
+8. Send the signed JSON request to the server.
+9. Receive and display the server response.
+10. Continue processing menu selections until the user exits.
+
+Use a proxy class to encapsulate the networking and request-signing logic.
+
+The interactive client should not directly perform blockchain operations. All blockchain operations must be performed by the server.
+
+### VerifyingServerTCP.py
+
+The verifying server is responsible for authenticating requests and performing blockchain operations.
+
+The server must:
+
+1. Create and initialize a blockchain containing a genesis block with difficulty 2.
+2. Compute the approximate number of SHA-256 hashes per second using the 2,000,000-hash experiment from the previous tasks.
+3. Listen for incoming TCP connections on port `7777`.
+4. Receive and deserialize incoming JSON requests.
+5. Extract the client's ID, public key, and signature.
+6. Independently compute the expected client ID.
+7. Verify the RSA digital signature.
+8. Reject the request if either authentication check fails.
+9. Execute the requested blockchain operation if authentication succeeds.
+10. Return a JSON response to the client.
+11. Continue running after the client disconnects.
+
+Authentication must occur before any blockchain operation is performed.
+
+Missing authentication fields, invalid signatures, and mismatched client IDs must result in an error response.
+
+### Client Console Output Requirements
+
+Each time the client starts, display the generated RSA key information.
+
+Example:
+
+```text
+Generating a new RSA key pair (this may take a moment)...
+Client Key Pair:
+Public Key (e): 65537
+Public Key (n): ...
+Private Key (d): ...
+Client ID: ...
+```
+
+The actual public modulus, private exponent, and client ID will vary each time the client starts.
+
+After displaying the RSA key information, present the same menu used in the previous tasks:
+
+```text
+0. View basic blockchain status.
+1. Add a transaction to the blockchain.
+2. Verify the blockchain.
+3. View the blockchain.
+4. Corrupt the chain.
+5. Hide the curruption by recomputing hashes.
+6. Exit
+```
+
+### Operation Names
+
+The operation names remain unchanged from Task 1.
+
+| Menu Option | Operation String |
+| ----------- | ---------------- |
+| 0           | `status`         |
+| 1           | `add`            |
+| 2           | `verify`         |
+| 3           | `view`           |
+| 4           | `corrupt`        |
+| 5           | `repair`         |
+| 6           | Exit the client  |
+
+Use the exact operation strings shown above.
+
+Menu option 6 terminates the client program without terminating the server.
+
+### Server Console Output Requirements
+
+For each well-formed request, the server must display:
+
+1. The incoming JSON request.
+2. The client's public key values, `e` and `n`.
+3. Whether authentication succeeded.
+4. The outgoing JSON response.
+5. The number of blocks on the blockchain.
+
+Example:
+
+```text
+Blockchain server running on port 7777
+We have a visitor
+{"operation":"add","index":-1,"difficulty":"2","data":"Test transaction","clientID":"...","publicKeyE":"65537","publicKeyN":"...","signature":"..."}
+Client Public Key (e): 65537
+Client Public Key (n): ...
+Signature verified: true
+{"status":"success","message":"Total execution time to add this block was 25 milliseconds","data":"","executionTime":25}
+Number of Blocks on Chain == 2
+```
+
+For an invalid client ID or signature, the server should display:
+
+```text
+Signature verified: false
+{"status":"error","message":"Error in request","data":"","executionTime":0}
+Number of Blocks on Chain == 2
+```
+
+The number of blocks must remain unchanged when a request is rejected.
+
+Requests with missing fields may be rejected before signature verification can occur.
+
+### Running Task 2
+
+Open your `Project3Task2` directory in Visual Studio Code.
+
+Open two separate terminals.
+
+#### Terminal 1 — Start the Server
+
+Run:
+
+```bash
+python VerifyingServerTCP.py
+```
+
+Expected output:
+
+```text
+Blockchain server running on port 7777
+```
+
+Leave the server running.
+
+#### Terminal 2 — Start the Client
+
+Run:
+
+```bash
+python SigningClientTCP.py
+```
+
+You may also explicitly specify the server hostname:
+
+```bash
+python SigningClientTCP.py localhost
+```
+
+The client will generate a new RSA key pair, display the client ID, and present the blockchain menu.
+
+### Example Client Interaction
+
+#### View Initial Blockchain Status
+
+Select menu option `0`.
+
+Example output:
+
+```text
+Current size of chain: 1
+Difficulty of most recent block: 2
+Total difficulty for all blocks: 2
+Experimented with 2,000,000 hashes.
+Approximate hashes per second on this machine: 2330875
+Expected total hashes required for the whole chain: 256.000000
+Nonce for most recent block: 99
+Chain hash: 00ABE05FB2BE7CEE0FFC9EB04F8C5428521C725DDCDA76F0FC2F2205454479E0
+```
+
+Your actual hash rate, nonce, and chain hash will vary.
+
+#### Add Transactions
+
+Select menu option `1` and enter a difficulty of `4`.
+
+Add the following three transactions:
+
+```text
+Alice pays Bob 100 DSCoin
+Bob pays Carol 20 DSCoin
+Carol pays Donna 10 DSCoin
+```
+
+Each transaction must be submitted separately.
+
+Example interaction:
+
+```text
+1
+Enter difficulty > 1
+4
+Enter transaction
+Alice pays Bob 100 DSCoin
+Total execution time to add this block was 100 milliseconds
+```
+
+After adding all three transactions, select menu option `0`.
+
+The blockchain should contain four blocks, including the genesis block.
+
+Expected status values:
+
+| Field                           | Expected Value     |
+| ------------------------------- | ------------------ |
+| Current size of chain           | 4                  |
+| Difficulty of most recent block | 4                  |
+| Total difficulty for all blocks | 14                 |
+| Experimented hashes             | 2,000,000          |
+| Expected total hashes           | 196864.000000      |
+| Chain hash                      | Begins with `0000` |
+
+#### Verify the Blockchain
+
+Select menu option `2`.
+
+Example output:
+
+```text
+Verifying entire chain
+Chain verification: TRUE
+Total execution time required to verify the chain was 0 milliseconds
+```
+
+#### View the Blockchain
+
+Select menu option `3`.
+
+The response must contain a JSON object with the following two top-level fields:
+
+```text
+ds_chain
+chainHash
+```
+
+Each block in `ds_chain` must contain:
+
+```text
+index
+timestamp
+Tx
+PrevHash
+nonce
+difficulty
+```
+
+The field names are case-sensitive.
+
+The `ds_chain` array must contain all blocks in their correct order.
+
+#### Corrupt the Blockchain
+
+Select menu option `4`.
+
+Enter block ID `2` and replace its transaction data with:
+
+```text
+Bob pays Tony 30 DSCoin
+```
+
+Example output:
+
+```text
+Block 2 now holds Bob pays Tony 30 DSCoin
+```
+
+Select menu option `2` to verify the blockchain.
+
+Example output:
+
+```text
+Verifying entire chain
+Chain verification: FALSE
+Improper hash on node 2 Does not begin with 0000
+Total execution time required to verify the chain was 0 milliseconds
+```
+
+The exact validation error may vary depending on the resulting block hash.
+
+Notice that the server may successfully authenticate the request to corrupt the blockchain, even though the blockchain subsequently becomes invalid.
+
+RSA authentication and blockchain integrity verification are separate operations.
+
+#### Repair the Blockchain
+
+Select menu option `5`.
+
+Example output:
+
+```text
+Repairing the entire chain
+Total execution time required to repair the chain was 149 milliseconds
+```
+
+Select menu option `2` again.
+
+Expected output:
+
+```text
+Verifying entire chain
+Chain verification: TRUE
+Total execution time required to verify the chain was 0 milliseconds
+```
+
+Select menu option `3` to inspect the repaired blockchain.
+
+The modified transaction must remain in Block 2. Repairing the blockchain restores its cryptographic consistency by recomputing hashes and proof of work; it does not restore the original transaction data.
+
+#### Exit and Restart the Client
+
+Select menu option `6` to exit the client.
+
+Do not stop the server.
+
+Restart the client:
+
+```bash
+python SigningClientTCP.py
+```
+
+The client must generate a new RSA key pair and a different client ID.
+
+Select menu options `0`, `2`, and `3`.
+
+Confirm that the existing blockchain remains available and that the newly authenticated client can successfully interact with it.
+
+### Testing
+
+Before submitting your assignment, test both valid and invalid authentication requests.
+
+The server must exhibit the following behavior:
+
+| Test                                  | Expected Result                       |
+| ------------------------------------- | ------------------------------------- |
+| Valid client ID and valid signature   | Request accepted                      |
+| Invalid client ID and valid signature | Request rejected                      |
+| Valid client ID and invalid signature | Request rejected                      |
+| Transaction modified after signing    | Request rejected                      |
+| Missing client ID                     | Request rejected                      |
+| Missing public exponent               | Request rejected                      |
+| Missing public modulus                | Request rejected                      |
+| Missing signature                     | Request rejected                      |
+| Unsigned Task 1 request               | Request rejected                      |
+| Valid request after rejected requests | Request accepted                      |
+| Client restart with new RSA keys      | Existing blockchain remains available |
+
+Verify that rejected requests do not change the blockchain size, transaction data, nonce values, or chain hash.
+
+You may use a separate Python TCP client to construct and transmit test requests directly to your server.
+
+The server must not depend on receiving requests exclusively from your interactive signing client.
+
+Automated grading may start your server independently, generate its own RSA keys, transmit correctly and incorrectly signed requests, and verify the resulting JSON responses.
+
+### Python Documentation Requirements
+
+Document your modules, classes, methods, and functions using Python docstrings.
+
+Include meaningful descriptions of parameters, return values, and expected behavior.
+
+Use Python type annotations where appropriate.
+
+Include your name and email address in your source file documentation.
+
+You can inspect your documentation using the following commands:
+
+```bash
+python -m pydoc Block
+python -m pydoc BlockChain
+python -m pydoc RequestMessage
+python -m pydoc ResponseMessage
+python -m pydoc SigningClientTCP
+python -m pydoc VerifyingServerTCP
+```
+
+To generate HTML documentation, use:
+
+```bash
+python -m pydoc -w Block
+python -m pydoc -w BlockChain
+python -m pydoc -w RequestMessage
+python -m pydoc -w ResponseMessage
+python -m pydoc -w SigningClientTCP
+python -m pydoc -w VerifyingServerTCP
+```
+
+These commands generate HTML documentation from your Python source files and docstrings.
+
+Refer to the published Task 2 API documentation for the expected programming interfaces.
+
+### Common Mistakes to Avoid
+
+- Computing the client ID using the first 20 bytes instead of the last 20 bytes of the SHA-256 hash.
+- Concatenating `e` and `n` using integer addition rather than string concatenation.
+- Using different encodings on the client and server.
+- Converting the SHA-256 hash into a negative integer.
+- Signing the entire serialized JSON object instead of the required request values.
+- Including authentication fields in the message to be signed.
+- Generating a new RSA key pair for every request rather than once per client execution.
+- Transmitting the private key to the server.
+- Performing blockchain operations before authenticating the request.
+- Checking the digital signature without checking the client ID.
+- Checking the client ID without verifying the digital signature.
+- Allowing rejected requests to modify the blockchain.
+- Terminating the server when the client exits.
+- Creating a new blockchain for every client connection.
+- Using incorrect JSON field names or operation names.
+- Using HTTP or REST instead of TCP sockets.
+- Omitting the required server console output.
+- Returning a nested JSON object instead of a JSON string in the response `data` field.
+
+### Grading Rubric (Things We Are Looking For)
+
+- Correct RSA public and private key generation.
+- Correct client ID computation.
+- All client requests are digitally signed.
+- The server verifies both the client ID and digital signature before servicing requests.
+- Invalid or incomplete authentication requests are rejected.
+- Rejected requests do not modify the blockchain.
+- Well-designed JSON request messages represented by `RequestMessage.py`.
+- Well-designed JSON response messages represented by `ResponseMessage.py`.
+- Correct client-server communication using TCP sockets.
+- Proper separation of concerns using a proxy design.
+- Correct blockchain functionality inherited from Tasks 0 and 1.
+- Appropriate Python documentation and code organization.
+- Successful automated and manual testing.
+
+### Submission Checklist
+
+Submit your work to Gradescope under **Project 3 Task 2**.
+
+Submit the following six Python files with the exact filenames shown below:
+
+-  `Block.py`
+-  `BlockChain.py`
+-  `RequestMessage.py`
+-  `ResponseMessage.py`
+-  `SigningClientTCP.py`
+-  `VerifyingServerTCP.py`
+
+Before submitting, confirm that:
+
+-  All six Python files are included.
+-  The server listens on port `7777`.
+-  The client generates and displays RSA keys and a client ID at startup.
+-  All blockchain requests are digitally signed.
+-  The server verifies the client ID and digital signature.
+-  Invalid requests return `Error in request`.
+-  Rejected requests do not modify the blockchain.
+-  All six blockchain operation names match the required strings.
+-  The JSON request and response formats match the required structures.
+-  The server displays incoming requests, public keys, verification results, outgoing responses, and blockchain size.
+-  The server continues running across client restarts.
+-  Your Python source code contains appropriate docstrings and comments.
+-  Your implementation has been tested successfully.
+
+Submit six individual Python source files. Do not submit a ZIP archive, virtual environment, backup files, generated HTML documentation, or additional testing files.
+
+Good luck!
+
