@@ -1225,6 +1225,14 @@ Ensure that your filenames match the required names exactly.
 -  Code is documented using Python docstrings.
 -  No prohibited frameworks or third-party networking libraries are used.
 
+### Grading Rubric (Things We Are Looking For)
+
+- Correct client-server architecture using JSON over TCP sockets.
+- Well-designed JSON request messages using `RequestMessage.py`.
+- Well-designed JSON response messages using `ResponseMessage.py`.
+- Proper separation of concerns using the proxy design pattern.
+- Successful automated testing.
+
 ## Task 2: RSA Digital Signatures
 
 Task 2 illustrates client authentication using digital signatures. In this task, you will extend your work from Task 1 by implementing RSA key generation, digital signatures, client identification, and server-side signature verification.
