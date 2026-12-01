@@ -12,6 +12,136 @@ Carnegie Mellon University — Heinz College
 One of our primary objectives in this course is to make clear the fundamental distinction between functional and nonfunctional characteristics of distributed systems. The functional characteristics describe the business or organizational purpose of the system. The non-functional characteristics affect the quality of the system. Is it fast? Does it easily interoperate with others? Is it fault tolerant? Is it reliable and secure?
 
 In this project, we will illustrate an important nonfunctional characteristic of blockchain technology - its tamper evident design. We will build a stand-alone blockchain in Task 0 and a distributed system where a remote client interacts with a blockchain API in Task 1. In Task 2, we will work with digital signatures.
+## Prerequisites — Working with JSON in Python
+
+This prerequisite section introduces Python's built-in `json` module. If you have already worked with JSON in Project 2 and are comfortable with serialization and deserialization, you may safely skip this section.
+
+JSON (JavaScript Object Notation) is a popular textual data format used to exchange information between applications. JSON and XML are both appropriate for transferring textual data between machines.
+
+Review the following resources:
+
+- [JSON Grammar](https://www.json.org/)
+- [Python JSON Documentation](https://docs.python.org/3/library/json.html)
+
+Unlike Java's Gson library, Python's `json` module is included in the standard library. No additional packages or dependencies are required.
+
+### Step 1 — Create a Python Test Project
+
+Create a directory named `TestJSONProject` and open it in Visual Studio Code.
+
+Create a Python file named `main.py`.
+
+### Step 2 — Test JSON Availability
+
+Enter the following code:
+
+```python
+import json
+
+print("Hello world!")
+print("Python JSON module is available!")
+```
+
+Run the program from the VS Code terminal:
+
+```powershell
+python main.py
+```
+
+Expected output:
+
+```text
+Hello world!
+Python JSON module is available!
+```
+
+### Step 3 — Serialize a Python Object to JSON
+
+Suppose we have a message that we want to serialize to JSON. We may want to transmit this data over a network in an interoperable textual format.
+
+```python
+import json
+
+# Create a message
+message = {
+    "name": "Alice",
+    "id": 30
+}
+
+# Serialize the message to JSON
+message_to_send = json.dumps(message)
+
+# Display the JSON string
+print(message_to_send)
+```
+
+Expected output:
+
+```json
+{"name": "Alice", "id": 30}
+```
+
+The `json.dumps()` function converts a JSON-compatible Python object into a JSON string.
+
+### Step 4 — Deserialize JSON into a Python Object
+
+Suppose we receive a JSON string from another application over a network. We can deserialize the JSON string into a Python object without manually parsing the message.
+
+```python
+import json
+
+# Simulate receiving a JSON message
+some_json = '{"id": 45, "name": "Bob"}'
+
+# Deserialize the JSON string
+incoming_message = json.loads(some_json)
+
+# Display the individual values
+print(incoming_message["name"])
+print(incoming_message["id"])
+```
+
+Expected output:
+
+```text
+Bob
+45
+```
+
+The `json.loads()` function converts a JSON string into the corresponding Python object.
+
+### Step 5 — Financial Transaction Warm-Up Exercise
+
+As a warm-up exercise, write a Python program that reads a financial transaction from the keyboard.
+
+The transaction will be expressed as a JSON string containing the following fields:
+
+- `from`
+- `to`
+- `amount`
+
+Use Python's `json.loads()` function to deserialize the JSON string into a Python object.
+
+Display the individual values and then use `json.dumps()` to display the object in JSON format.
+
+Here is an example execution:
+
+```text
+Enter a transaction in JSON format. Include from, to, and amount.
+{"from":"Mike","to":"Marty","amount":123.50}
+From: Mike
+To: Marty
+Amount: 123.5
+{"from": "Mike", "to": "Marty", "amount": 123.5}
+```
+
+It is fine to use a large language model for this exercise. It is also fine to complete the exercise yourself.
+
+This prerequisite exercise is intended to prepare you for the JSON serialization and deserialization requirements in Tasks 1 and 2.
+
+Do not submit this exercise to Gradescope.
+
+---
 
 ## Project Overview
 
