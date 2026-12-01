@@ -671,8 +671,6 @@ Before submitting, verify that:
 
 ### Grading Rubric (Things We Are Looking For)
 
-### Grading Rubric (Things We Are Looking For)
-
 -  The execution (as shown by the console interaction) is correct and includes the same tests as above — using the **same names (Alice, Bob, Carol)** and in the **same order**.
 -  The code is well documented using appropriate Python docstrings and comments.
 -   he analysis in the main routine of `BlockChain.py` is detailed and clear. Within your comments in the main routine, describe how the system behaves as the difficulty level increases. Run experiments by adding new blocks with increasing difficulties. Describe what you find. Be specific and include approximate execution times associated with `addBlock()`, `isChainValid()`, and `repairChain()`.
