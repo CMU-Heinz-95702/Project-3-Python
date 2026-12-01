@@ -412,10 +412,10 @@ Enter difficulty > 1
 4
 Enter transaction
 Alice pays Bob 100 DSCoin
-Total execution time to add this block was 749 milliseconds
+Total execution time to mine this block was 749 milliseconds
 ```
 
-The execution time will vary.
+The execution time will vary. Your program must print the exact phrase `Total execution time to mine this block was X milliseconds`, where X represents the measured execution time in milliseconds.
 
 For testing purposes, add the following three transactions in the specified order.
 
