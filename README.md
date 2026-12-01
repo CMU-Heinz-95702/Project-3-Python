@@ -662,7 +662,24 @@ Before submitting, verify that:
 - Introducing unnecessary input prompts that interfere with automated testing.
 - Omitting the required performance analysis.
 - Using excessively high mining difficulties that cause execution timeouts.
-- 
+
+### Grading Rubric (Things We Are Looking For)
+
+- Correct implementation of the required Block and BlockChain classes.
+- Correct SHA-256 hash computation.
+- Correct proof-of-work implementation.
+- Correct genesis block creation.
+- Correct blockchain status calculations.
+- Correct blockchain verification.
+- Correct detection of blockchain corruption.
+- Correct blockchain repair.
+- Correct JSON representation.
+- Correct execution of the specified console interactions using the same transaction names and order.
+- Detailed timing experiments and performance analysis in the main routine.
+- Appropriate Python documentation.
+- Separation of concerns and good programming style.
+- Successful automated and manual testing.
+
 ### Submission Details
 
 Submit your work to Gradescope under **Project 3 Task 0**.
