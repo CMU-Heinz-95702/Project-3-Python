@@ -1,19 +1,683 @@
-# Project-3-Python
-95-702 Distributed Systems for ISM — Project 3: Blockchain and Signatures (Python)
+# Project 3 — Blockchain and Signatures (Python)
 
-## Task 0 — API Documentation
+## 95-702 Distributed Systems for ISM
 
-The following Python API documentation describes
-the classes, constructors, methods, parameters,
-and return types required for Task 0.
+Carnegie Mellon University — Heinz College
+
+**Assigned:** XXX 2027  
+**Due:** XXX 2027
+
+## Project Overview
+
+In this project, you will develop a simple blockchain application using Python. You will begin by implementing a standalone blockchain simulator, distribute the application using TCP sockets, and then introduce client authentication using RSA digital signatures.
+
+The project consists of three tasks.
+
+| Task | Description |
+|---|---|
+| Task 0 | A Standalone Blockchain Simulator |
+| Task 1 | A Client-Server Blockchain Simulator |
+| Task 2 | RSA Digital Signatures |
+
+Each task builds upon the previous task. Complete and test each task before proceeding to the next.
+
+## Learning Objectives
+
+Upon completing this project, you should be able to:
+
+- Understand the basic structure and operation of a blockchain.
+- Use SHA-256 cryptographic hashing.
+- Implement a proof-of-work algorithm.
+- Understand the relationship between mining difficulty and computational effort.
+- Detect and repair inconsistencies in a blockchain.
+- Develop distributed applications using TCP sockets.
+- Exchange messages using JSON.
+- Apply the proxy design pattern and separation of concerns.
+- Generate RSA public and private keys.
+- Generate and verify digital signatures.
+- Authenticate client requests in a distributed system.
+- Document Python programs using docstrings, type annotations, and pydoc.
+
+## General Assignment Instructions
+
+Use Python and its standard library to complete this project.
+
+Visual Studio Code is recommended as your development environment.
+
+The following Python modules may be useful:
+
+- `hashlib`
+- `datetime`
+- `time`
+- `json`
+- `socket`
+- `dataclasses`
+- `math`
+- `secrets`
+
+Do not use FastAPI, Flask, Django, Docker, or HTTP-based communication frameworks for this project.
+
+Tasks 1 and 2 must communicate directly using TCP sockets.
+
+Unlike Project 2, which uses UDP, this project uses TCP for client-server communication.
+
+### Code Documentation and Academic Integrity
+
+Document your modules, classes, constructors, methods, and functions using Python docstrings.
+
+Include comments that explain important implementation decisions and describe what your code is doing and why.
+
+Include your name and email address in your source file documentation.
+
+Maintain good programming style and separation of concerns. You may introduce additional methods where appropriate, provided that the required programming interfaces remain available.
+
+Any code obtained from external sources must be clearly cited using the appropriate URL. If you use a large language model (LLM), include a comment identifying the tool used.
+
+You remain responsible for understanding all submitted code. You may be asked questions about your implementation on examinations, where external sources and LLMs will not be available.
+
+### Project Organization
+
+Maintain separate directories for each task.
+
+```text
+Project3/
+├── Project3_Task0/
+├── Project3_Task1/
+└── Project3_Task2/
+```
+
+Submit each task separately to its corresponding Gradescope assignment.
+
+Submit only the required Python source files. Do not submit ZIP archives, virtual environments, generated HTML documentation, backup files, or additional directories.
+
+---
+
+## Task 0 — A Standalone Blockchain Simulator
+
+### Overview
+
+In Task 0, you will implement a standalone, non-distributed blockchain simulator.
+
+A blockchain consists of a sequence of blocks. Each block contains transaction data and a reference to the cryptographic hash of the preceding block.
+
+In this project, transaction data consists of simple statements describing transfers of a fictional currency named DSCoin.
+
+For example:
+
+```text
+Alice pays Bob 100 DSCoin
+```
+
+You will implement the blockchain using two Python classes: `Block` and `BlockChain`.
+
+The blockchain implementation developed in Task 0 will be reused in Tasks 1 and 2.
+
+### Python API Documentation
+
+Study the following API documentation before beginning your implementation.
 
 - [Project 3 API Documentation Overview](https://cmu-heinz-95702.github.io/Project-3-Python/)
 - [Block Class Documentation](https://cmu-heinz-95702.github.io/Project-3-Python/Block.html)
 - [BlockChain Class Documentation](https://cmu-heinz-95702.github.io/Project-3-Python/BlockChain.html)
 
-Students should refer to these documents when
-implementing the required blockchain classes.
+The documentation describes the required classes, constructors, methods, parameters, and return types.
 
+The documentation was generated from Python source code using pydoc.
+
+### Learning Objectives
+
+In this task, you will:
+
+- Implement a blockchain using Python classes.
+- Compute SHA-256 hashes.
+- Implement proof-of-work mining.
+- Measure hashing performance.
+- Understand mining difficulty.
+- Verify blockchain integrity.
+- Intentionally corrupt a blockchain.
+- Repair a corrupted blockchain.
+- Represent blockchain data using JSON.
+
+### Required Project Files
+
+Create a directory named `Project3_Task0` containing the following files:
+
+```text
+Project3_Task0/
+├── Block.py
+└── BlockChain.py
+```
+
+| File | Responsibility |
+|---|---|
+| Block.py | Represents an individual block and implements hashing and proof-of-work. |
+| BlockChain.py | Maintains the blockchain and provides the interactive blockchain simulator. |
+
+### Block.py
+
+Create a class named `Block`.
+
+Each block must contain the following information:
+
+| Field | Description |
+|---|---|
+| Index | Position of the block in the blockchain |
+| Timestamp | Time at which the block was created |
+| Data | Transaction associated with the block |
+| Previous hash | Hash of the preceding block |
+| Nonce | Integer used during proof-of-work |
+| Difficulty | Required number of leading hexadecimal zeros |
+
+The constructor must accept the following parameters:
+
+```text
+Block(index, timestamp, data, difficulty)
+```
+
+Refer to the published Block API documentation for the required methods and their signatures.
+
+Your implementation must support calculating a block's hash, performing proof-of-work, accessing and modifying block fields, and representing the block as JSON.
+
+### Calculating a Block Hash
+
+Use the SHA-256 hashing algorithm provided by Python's `hashlib` module.
+
+The hash must be computed from the concatenation of the following block values, in this order:
+
+```text
+index + timestamp + data + previous_hash + nonce + difficulty
+```
+
+Convert the values to strings before concatenating them.
+
+Encode the resulting string using UTF-8 before computing its SHA-256 hash.
+
+Represent the resulting hash as a 64-character uppercase hexadecimal string.
+
+The same block values must always produce the same hash.
+
+Changing a block's data, timestamp, previous hash, nonce, index, or difficulty must affect its calculated hash.
+
+### Proof-of-Work
+
+Proof-of-work requires finding a hash that begins with a specified number of hexadecimal zeros.
+
+The number of required leading zeros is determined by the block's difficulty.
+
+For example:
+
+| Difficulty | Required Hash Prefix | Expected Number of Hash Attempts |
+|---:|---|---:|
+| 1 | `0` | 16 |
+| 2 | `00` | 256 |
+| 3 | `000` | 4,096 |
+| 4 | `0000` | 65,536 |
+| 5 | `00000` | 1,048,576 |
+| 6 | `000000` | 16,777,216 |
+
+To perform proof-of-work, repeatedly calculate the block's hash while changing its nonce until a valid hash is found.
+
+The expected number of hash attempts for difficulty `d` is:
+
+```text
+16 ** d
+```
+
+The actual number of attempts will vary.
+
+Increasing the difficulty by one increases the expected computational effort by a factor of 16.
+
+Be careful when experimenting with high difficulty values because mining may take a considerable amount of time.
+
+### BlockChain.py
+
+Create a class named `BlockChain`.
+
+This class must maintain an ordered collection of blocks and the blockchain's current chain hash.
+
+Refer to the published BlockChain API documentation for the required programming interfaces.
+
+Your implementation must support:
+
+- Adding blocks to the blockchain.
+- Retrieving blocks by index.
+- Retrieving the latest block.
+- Retrieving the current chain hash.
+- Computing the total difficulty.
+- Computing the expected total number of hashes.
+- Measuring SHA-256 hashing performance.
+- Verifying the entire blockchain.
+- Repairing a corrupted blockchain.
+- Representing the blockchain as JSON.
+
+The interactive main routine must be implemented in `BlockChain.py`.
+
+### Genesis Block
+
+The first block in the blockchain is called the genesis block.
+
+When the standalone application starts, create a genesis block with the following properties:
+
+| Property | Value |
+|---|---|
+| Index | 0 |
+| Data | Genesis |
+| Difficulty | 2 |
+| Previous hash | Empty string |
+| Timestamp | Current timestamp |
+
+The genesis block must be mined using proof-of-work.
+
+The initial blockchain must contain exactly one block.
+
+### Computing Hashes Per Second
+
+Implement a method that estimates the number of SHA-256 hashes your computer can calculate per second.
+
+Perform an experiment consisting of 2,000,000 SHA-256 hash computations using the string:
+
+```text
+00000000
+```
+
+Measure the execution time and calculate the approximate number of hashes performed per second.
+
+The result will vary depending on your computer and operating environment.
+
+Use this value when displaying the blockchain status.
+
+### Expected Total Hashes
+
+The expected total number of hashes required for the entire blockchain is the sum of the expected hash attempts for every block.
+
+For example, a blockchain containing a difficulty-2 genesis block and three difficulty-4 blocks has the following expected total:
+
+```text
+16 ** 2 + 16 ** 4 + 16 ** 4 + 16 ** 4
+```
+
+The result is:
+
+```text
+196864
+```
+
+Do not calculate the expected total hashes by raising 16 to the total difficulty of the entire blockchain.
+
+### Verifying the Blockchain
+
+Your blockchain verification method must verify the integrity of the entire chain.
+
+For each block, verify that:
+
+- Its calculated hash satisfies its difficulty requirement.
+- Its previous hash correctly references the preceding block, except for the genesis block.
+- The stored chain hash matches the calculated hash of the latest block.
+
+If the blockchain is valid, return the string:
+
+```text
+TRUE
+```
+
+If the blockchain is invalid, return an appropriate explanation describing the detected problem.
+
+The interactive application must display whether verification succeeded or failed.
+
+### Corrupting the Blockchain
+
+The application must allow the user to choose an existing block and replace its transaction data.
+
+Do not recompute the block's proof-of-work or repair its subsequent hash references during this operation.
+
+This operation intentionally creates an inconsistent blockchain so that its integrity can be tested.
+
+### Repairing the Blockchain
+
+When repairing the blockchain, find the first invalid block and recompute its proof-of-work as necessary.
+
+Repair the hash references and proof-of-work of subsequent affected blocks.
+
+Update the blockchain's final chain hash.
+
+Repairing the blockchain must preserve the modified transaction data. It must not restore the original transaction.
+
+After repairing the blockchain, verification must succeed.
+
+### Running Task 0
+
+Open the `Project3_Task0` directory in Visual Studio Code.
+
+Open a terminal and run:
+
+```powershell
+python BlockChain.py
+```
+
+The blockchain menu should appear.
+
+### Task 0 Execution
+
+The standalone application must display the following menu:
+
+```text
+0. View basic blockchain status.
+1. Add a transaction to the blockchain.
+2. Verify the blockchain.
+3. View the blockchain.
+4. Corrupt the chain.
+5. Hide the curruption by recomputing hashes.
+6. Exit
+```
+
+Use the exact menu wording, capitalization, and punctuation shown above.
+
+Display the menu again after completing each operation until the user selects option 6.
+
+#### Option 0 — View Basic Blockchain Status
+
+Selecting option 0 must display the current blockchain status.
+
+Example:
+
+```text
+Current size of chain: 1
+Difficulty of most recent block: 2
+Total difficulty for all blocks: 2
+Experimented with 2,000,000 hashes.
+Approximate hashes per second on this machine: 3067484
+Expected total hashes required for the whole chain: 256.000000
+Nonce for most recent block: 23
+Chain hash: 009CA7F52F76137CE4E909F1AFFF143FFEBFC8E9BB0352C2CE635B6DA56C7533
+```
+
+The hash rate, nonce, and chain hash shown above are illustrative. Your actual values will vary.
+
+#### Option 1 — Add a Transaction
+
+Selecting option 1 must prompt the user for the mining difficulty and transaction data.
+
+The application must create a new block, link it to the previous block, perform proof-of-work, and add it to the blockchain.
+
+Example:
+
+```text
+Enter difficulty > 1
+4
+Enter transaction
+Alice pays Bob 100 DSCoin
+Total execution time to add this block was 749 milliseconds
+```
+
+The execution time will vary.
+
+For testing purposes, add the following three transactions in the specified order.
+
+| Transaction | Difficulty |
+|---|---:|
+| Alice pays Bob 100 DSCoin | 4 |
+| Bob pays Carol 20 DSCoin | 4 |
+| Carol pays Donna 10 DSCoin | 4 |
+
+After adding these transactions, the blockchain should contain four blocks.
+
+Select option 0 to confirm the following status values:
+
+| Field | Expected Value |
+|---|---:|
+| Current size of chain | 4 |
+| Difficulty of most recent block | 4 |
+| Total difficulty for all blocks | 14 |
+| Experimented hashes | 2,000,000 |
+| Expected total hashes required | 196864.000000 |
+
+The latest block's hash must begin with four hexadecimal zeros.
+
+#### Option 2 — Verify the Blockchain
+
+Selecting option 2 must verify the integrity of the entire blockchain.
+
+Example successful verification:
+
+```text
+Verifying entire chain
+Chain verification: TRUE
+Total execution time required to verify the chain was 0 milliseconds
+```
+
+If the blockchain is invalid, display:
+
+```text
+Chain verification: FALSE
+```
+
+Include an appropriate explanation of the detected problem.
+
+#### Option 3 — View the Blockchain
+
+Selecting option 3 must display the entire blockchain as JSON.
+
+The JSON object must contain two top-level fields:
+
+- `ds_chain` — An array containing all blocks in order.
+- `chainHash` — The stored hash of the latest block.
+
+Each block must contain the following exact JSON field names.
+
+| Field | JSON Type |
+|---|---|
+| `index` | Integer |
+| `timestamp` | String |
+| `Tx` | String |
+| `PrevHash` | String |
+| `nonce` | Integer |
+| `difficulty` | Integer |
+
+Example blockchain containing a genesis block:
+
+```json
+{
+  "ds_chain": [
+    {
+      "index": 0,
+      "timestamp": "2024-02-16 14:20:10.920",
+      "Tx": "Genesis",
+      "PrevHash": "",
+      "nonce": 23,
+      "difficulty": 2
+    }
+  ],
+  "chainHash": "009CA7F52F76137CE4E909F1AFFF143FFEBFC8E9BB0352C2CE635B6DA56C7533"
+}
+```
+
+The timestamp, nonce, and hash are illustrative values.
+
+**JSON field names are case-sensitive.**
+
+Use the exact field names specified above. The order of fields within a JSON object is not important, but the blocks must appear in their correct order.
+
+Use Python's `json` module to serialize the blockchain.
+
+#### Option 4 — Corrupt the Blockchain
+
+Selecting option 4 must allow the user to identify a block and replace its transaction data.
+
+After adding the three specified transactions, select option 4 and corrupt block 2.
+
+Replace its transaction data with:
+
+```text
+Bob pays Tony 30 DSCoin
+```
+
+Example interaction:
+
+```text
+Enter block ID of block to currupt
+2
+Enter new data for block 2
+Bob pays Tony 30 DSCoin
+```
+
+Do not repair the blockchain during this operation.
+
+Select option 2 to verify the corrupted blockchain.
+
+Example:
+
+```text
+Verifying entire chain
+Chain verification: FALSE
+Improper hash on node 2 Does not begin with 0000
+Total execution time required to verify the chain was 0 milliseconds
+```
+
+The particular validation error may vary depending on the resulting hash.
+
+#### Option 5 — Repair the Blockchain
+
+Selecting option 5 must repair the blockchain by recomputing the necessary hashes and proof-of-work.
+
+Example:
+
+```text
+Repairing the entire chain
+Total execution time required to repair the chain was 336 milliseconds
+```
+
+Select option 2 to verify the blockchain again.
+
+Example:
+
+```text
+Verifying entire chain
+Chain verification: TRUE
+Total execution time required to verify the chain was 0 milliseconds
+```
+
+Select option 3 to inspect the repaired blockchain.
+
+Confirm that Block 2 still contains:
+
+```text
+Bob pays Tony 30 DSCoin
+```
+
+The blockchain must contain four blocks, and the affected hashes and proof-of-work must be consistent.
+
+#### Option 6 — Exit
+
+Selecting option 6 must terminate the application.
+
+### Required Performance Experiments and Analysis
+
+In addition to implementing the blockchain, you must investigate how increasing the difficulty affects its performance.
+
+Run experiments by adding blocks with increasing difficulty values.
+
+Record approximate execution times associated with:
+
+- `addBlock()`
+- `isChainValid()`
+- `repairChain()`
+
+Investigate the following questions:
+
+1. How does increasing the difficulty affect the time required to mine a block?
+2. How does the actual mining time compare with the expected number of hash attempts?
+3. Why does verifying a blockchain typically require less computational effort than mining it?
+4. How does the location of a corrupted block affect the time required to repair the blockchain?
+5. How does the difficulty of affected blocks influence blockchain repair time?
+
+You may organize your results using a table similar to the following:
+
+| Difficulty | Expected Hashes | Mining Time (ms) | Verification Time (ms) | Repair Time (ms), if measured |
+|---:|---:|---:|---:|---:|
+| 2 | 256 | Record result | Record result | Record result |
+| 3 | 4,096 | Record result | Record result | Record result |
+| 4 | 65,536 | Record result | Record result | Record result |
+| 5 | 1,048,576 | Record result | Record result | Record result |
+
+Include your actual experimental results and observations in comments within the `main()` routine of `BlockChain.py`.
+
+Your analysis must be detailed and clear. Be specific and include measured or approximate execution times.
+
+Do not submit a separate document for this analysis.
+
+### Python Documentation Requirements
+
+Document your classes, constructors, methods, and functions using Python docstrings.
+
+Use Python type annotations where appropriate.
+
+Inspect your documentation using:
+
+```powershell
+python -m pydoc Block
+python -m pydoc BlockChain
+```
+
+You may generate HTML documentation using:
+
+```powershell
+python -m pydoc -w Block
+python -m pydoc -w BlockChain
+```
+
+Refer to the published API documentation to ensure that your implementation provides the required interfaces.
+
+### Testing Requirements
+
+Before submitting, verify that:
+
+- The application starts successfully.
+- The genesis block is mined with difficulty 2.
+- The blockchain status displays the required information.
+- All three specified transactions are added in the correct order.
+- All blocks satisfy their difficulty requirements.
+- The blockchain contains four blocks after adding the three transactions.
+- Blockchain verification succeeds before corruption.
+- The blockchain is displayed using the required JSON structure.
+- Corrupting block 2 causes verification to fail.
+- Repairing the blockchain restores its integrity.
+- The replacement transaction remains in the repaired blockchain.
+- The application exits when option 6 is selected.
+- Performance experiments and timing analysis are documented.
+
+### Common Mistakes to Avoid
+
+- Using incorrect class or method names.
+- Using incorrect SHA-256 hash calculations.
+- Concatenating block fields in the wrong order.
+- Failing to link blocks using the previous hash.
+- Calculating the expected total hashes incorrectly.
+- Creating a genesis block without performing proof-of-work.
+- Using incorrect JSON field names.
+- Omitting `ds_chain` or `chainHash` from the JSON output.
+- Automatically re-mining a block when corrupting it.
+- Repairing only one block when subsequent blocks are affected.
+- Restoring the original transaction instead of repairing the modified blockchain.
+- Changing the required menu wording.
+- Introducing unnecessary input prompts that interfere with automated testing.
+- Omitting the required performance analysis.
+- Using excessively high mining difficulties that cause execution timeouts.
+- 
+### Submission Details
+
+Submit your work to Gradescope under **Project 3 Task 0**.
+
+Submit only the following two Python source files:
+
+- `Block.py`
+- `BlockChain.py`
+
+Ensure your filenames match exactly.
+
+Your performance analysis must be included in comments within the main routine of `BlockChain.py`.
+
+Do not submit ZIP archives, generated HTML documentation, backup files, virtual environments, or additional files.
+---
 ## Task 1 — A Client-Server Blockchain Simulator
 
 ### Overview
