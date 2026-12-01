@@ -1268,7 +1268,7 @@ After completing this task, you should be able to:
 
 ### Project Setup
 
-Create a new project directory named `Project3Task2`.
+Create a new project directory named `Project3_Task2`.
 
 Copy your completed Task 1 implementation into this directory.
 
@@ -1286,7 +1286,7 @@ Modify `RequestMessage.py` to support the additional authentication fields requi
 Your project should contain the following files:
 
 ```text
-Project3Task2/
+Project3_Task2/
 ├── Block.py
 ├── BlockChain.py
 ├── RequestMessage.py
@@ -1762,7 +1762,7 @@ Requests with missing fields may be rejected before signature verification can o
 
 ### Running Task 2
 
-Open your `Project3Task2` directory in Visual Studio Code.
+Open your `Project3_Task2` directory in Visual Studio Code.
 
 Open two separate terminals.
 
