@@ -7,6 +7,12 @@ Carnegie Mellon University — Heinz College
 **Assigned:** XXX 2027  
 **Due:** XXX 2027
 
+## Principles
+
+One of our primary objectives in this course is to make clear the fundamental distinction between functional and nonfunctional characteristics of distributed systems. The functional characteristics describe the business or organizational purpose of the system. The non-functional characteristics affect the quality of the system. Is it fast? Does it easily interoperate with others? Is it fault tolerant? Is it reliable and secure?
+
+In this project, we will illustrate an important nonfunctional characteristic of blockchain technology - its tamper evident design. We will build a stand-alone blockchain in Task 0 and a distributed system where a remote client interacts with a blockchain API in Task 1. In Task 2, we will work with digital signatures.
+
 ## Project Overview
 
 In this project, you will develop a simple blockchain application using Python. You will begin by implementing a standalone blockchain simulator, distribute the application using TCP sockets, and then introduce client authentication using RSA digital signatures.
