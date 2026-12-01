@@ -2060,19 +2060,11 @@ Refer to the published Task 2 API documentation for the expected programming int
 
 ### Grading Rubric (Things We Are Looking For)
 
-- Correct RSA public and private key generation.
-- Correct client ID computation.
-- All client requests are digitally signed.
-- The server verifies both the client ID and digital signature before servicing requests.
-- Invalid or incomplete authentication requests are rejected.
-- Rejected requests do not modify the blockchain.
-- Well-designed JSON request messages represented by `RequestMessage.py`.
-- Well-designed JSON response messages represented by `ResponseMessage.py`.
-- Correct client-server communication using TCP sockets.
-- Proper separation of concerns using a proxy design.
-- Correct blockchain functionality inherited from Tasks 0 and 1.
-- Appropriate Python documentation and code organization.
-- Successful automated and manual testing.
+- All messages are digitally signed by the client and verified by the server.
+- The JSON message being sent to the server is well designed and is represented in `RequestMessage.py`.
+- The JSON message being sent from the server to the client is well designed and is represented in `ResponseMessage.py`.
+- Separation of concerns is well implemented using a proxy design.
+
 
 ### Submission Checklist
 
