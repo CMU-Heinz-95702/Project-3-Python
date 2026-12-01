@@ -671,20 +671,12 @@ Before submitting, verify that:
 
 ### Grading Rubric (Things We Are Looking For)
 
-- Correct implementation of the required Block and BlockChain classes.
-- Correct SHA-256 hash computation.
-- Correct proof-of-work implementation.
-- Correct genesis block creation.
-- Correct blockchain status calculations.
-- Correct blockchain verification.
-- Correct detection of blockchain corruption.
-- Correct blockchain repair.
-- Correct JSON representation.
-- Correct execution of the specified console interactions using the same transaction names and order.
-- Detailed timing experiments and performance analysis in the main routine.
-- Appropriate Python documentation.
-- Separation of concerns and good programming style.
-- Successful automated and manual testing.
+### Grading Rubric (Things We Are Looking For)
+
+-  The execution (as shown by the console interaction) is correct and includes the same tests as above — using the **same names (Alice, Bob, Carol)** and in the **same order**.
+-  The code is well documented using appropriate Python docstrings and comments.
+-   he analysis in the main routine of `BlockChain.py` is detailed and clear. Within your comments in the main routine, describe how the system behaves as the difficulty level increases. Run experiments by adding new blocks with increasing difficulties. Describe what you find. Be specific and include approximate execution times associated with `addBlock()`, `isChainValid()`, and `repairChain()`.
+-  The code illustrates separation of concerns and good programming style.
 
 ### Submission Details
 
